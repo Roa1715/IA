@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente de Conocimiento Riwi — Maqueta UX (Trayecto 2 · Semana 01)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#chat-principal">Saltar al contenido principal</a>
+
+  <!-- Encabezado principal con salida directa a una persona -->
+  <header class="topbar" role="banner">
+    <div class="topbar__inner">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">R</div>
+        <div>
+          <h1 class="brand__title">Asistente de Conocimiento Riwi</h1>
+          <p class="brand__subtitle">Maqueta UX navegable · Trayecto 2 (Semana 01) · Prototipo sin conexión a LLM</p>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <a
+          class="btn btn--ghost"
+          href="https://discord.com/channels/riwi-clan-general"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Canal del clan
+        </a>
+        <button type="button" class="btn btn--human" data-open-coach>
+          Hablar con un coach
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Aviso de límites siempre visible (nunca escondido en letra pequeña) -->
+  <section class="limits-banner" aria-label="Aviso de límites de inteligencia artificial">
+    <div class="limits-banner__inner">
+      <span class="limits-banner__badge" aria-hidden="true">AVISO IA</span>
+      <p class="limits-banner__text">
+        <strong>Respuestas generadas con IA; pueden contener errores. Verifica siempre la fuente oficial.</strong>
+        Para temas de <strong>salud, notas o permanencia</strong>, consulta directamente a un coach humano.
+      </p>
+    </div>
+  </section>
+
+  <!-- Barra de evaluación para inspeccionar los 4 estados obligatorios en 1 clic -->
+  <nav class="state-bar" aria-label="Selector de estados de la maqueta">
+    <div class="state-bar__inner">
+      <div class="state-bar__meta">
+        <span class="state-bar__label">Estados de la maqueta (modo demostración):</span>
+        <span class="state-bar__hint">Haz clic en cualquier estado o prueba escribir una pregunta abajo</span>
+      </div>
+      <div class="state-bar__buttons" role="group" aria-label="Cambiar estado de interfaz">
+        <button type="button" class="state-pill is-active" data-state-btn="empty" aria-pressed="true">
+          1. Estado Vacío
+        </button>
+        <button type="button" class="state-pill" data-state-btn="loading" aria-pressed="false">
+          2. Cargando
+        </button>
+        <button type="button" class="state-pill" data-state-btn="response" aria-pressed="false">
+          3. Respuesta + Fuente
+        </button>
+        <button type="button" class="state-pill" data-state-btn="error" aria-pressed="false">
+          4. Error / «No sé»
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Contenido principal: chat a la izquierda, control humano a la derecha -->
+  <main id="chat-principal" class="layout">
+    <section class="chat-panel" aria-label="Conversación con el asistente">
+      <div class="chat-panel__header">
+        <div>
+          <h2 class="chat-panel__title">Consulta la base de conocimiento del clan</h2>
+          <p class="chat-panel__status" id="estado-actual-texto">
+            Estado activo: Vacío (bienvenida y sugerencias iniciales)
+          </p>
+        </div>
+        <span class="mode-tag">Datos simulados</span>
+      </div>
+
+      <!-- Área dinámica donde se renderiza cada uno de los 4 estados -->
+      <div class="chat-viewport" id="chat-viewport" aria-live="polite">
+        <!-- ESTADO 1: VACÍO -->
+        <div class="state-view" data-state-view="empty">
+          <div class="empty-hero">
+            <div class="empty-hero__icon" aria-hidden="true">?</div>
+            <h3 class="empty-hero__title">¡Hola, coder! ¿Qué necesitas saber hoy?</h3>
+            <p class="empty-hero__desc">
+              Puedo ayudarte a encontrar fechas de sesiones, entregas de proyectos, horarios del clan
+              y contenidos de los trayectos citando siempre el documento oficial de Riwi.
+            </p>
+          </div>
+
+          <div class="suggestions" aria-label="Preguntas sugeridas">
+            <p class="suggestions__label">Prueba con una pregunta frecuente:</p>
+            <div class="suggestions__grid">
+              <button
+                type="button"
+                class="suggestion-card"
+                data-starter-prompt="¿Cuándo es la sesión de IA?"
+              >
+                <span class="suggestion-card__tag">Calendario</span>
+                <span class="suggestion-card__text">¿Cuándo es la sesión de IA?</span>
+              </button>
+
+              <button
+                type="button"
+                class="suggestion-card"
+                data-starter-prompt="¿Cuándo se entrega el proyecto?"
+              >
+                <span class="suggestion-card__tag">Entregables</span>
+                <span class="suggestion-card__text">¿Cuándo se entrega el proyecto?</span>
+              </button>
+
+              <button
+                type="button"
+                class="suggestion-card"
+                data-starter-prompt="¿Qué incluye el módulo de IA del Trayecto 2?"
+              >
+                <span class="suggestion-card__tag">Ruta académica</span>
+                <span class="suggestion-card__text">¿Qué incluye el módulo de IA del Trayecto 2?</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESTADO 2: CARGANDO -->
+        <div class="state-view is-hidden" data-state-view="loading">
+          <article class="msg msg--user">
+            <span class="msg__role">Tú</span>
+            <p class="msg__body" id="loading-user-question">¿Cuándo se entrega el proyecto?</p>
+          </article>
+
+          <article class="msg msg--assistant msg--loading" role="status" aria-label="Cargando respuesta">
+            <span class="msg__role">Asistente Riwi</span>
+            <div class="loading-box">
+              <div class="loading-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div>
+                <p class="loading-box__title">Pensando… Consultando la base de conocimiento del clan</p>
+                <p class="loading-box__sub">Verificando documentos oficiales de Moodle Riwi y calendario de cohorte.</p>
+              </div>
+            </div>
+            <div class="skeleton-lines" aria-hidden="true">
+              <div class="skeleton-line skeleton-line--lg"></div>
+              <div class="skeleton-line skeleton-line--md"></div>
+              <div class="skeleton-line skeleton-line--sm"></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- ESTADO 3: RESPUESTA CON FUENTE VISIBLE -->
+        <div class="state-view is-hidden" data-state-view="response">
+          <article class="msg msg--user">
+            <span class="msg__role">Tú</span>
+            <p class="msg__body" id="response-user-question">¿Cuándo se entrega el proyecto?</p>
+          </article>
+
+          <article class="msg msg--assistant">
+            <div class="msg__top">
+              <span class="msg__role">Asistente Riwi · Generado con IA</span>
+              <span class="badge-verified">Con fuente oficial</span>
+            </div>
+
+            <div class="msg__body" id="response-answer-body">
+              <p>
+                La entrega del proyecto del <strong>módulo IA del Trayecto 2 (Asistente de Conocimiento Riwi)</strong>
+                está programada para el <strong>viernes 18 de diciembre a las 11:59 p. m. (hora Colombia)</strong>.
+              </p>
+              <ul>
+                <li><strong>Dónde subirlo:</strong> Enlace público del repositorio o documento en línea + archivo <code>.zip</code> o <code>.pdf</code> en Moodle Riwi.</li>
+                <li><strong>Entregables del módulo:</strong> Maqueta UX y flujo de interacción (Semana 01) y decisiones de uso responsable de la IA (Semana 02).</li>
+                <li><strong>Sustentación:</strong> Sesión de clan siguiente con tu coach.</li>
+              </ul>
+            </div>
+
+            <!-- Cita de fuente visible y clicable debajo de la respuesta -->
+            <div class="source-card" aria-label="Fuente oficial de la respuesta">
+              <div class="source-card__header">
+                <span class="source-card__label">Fuente consultada</span>
+                <span class="source-card__updated" id="response-source-updated">Actualizado: Cohorte actual</span>
+              </div>
+              <p class="source-card__title" id="response-source-title">
+                Fuente: Calendario de la cohorte — Moodle Riwi
+              </p>
+              <a
+                class="source-card__link"
+                id="response-source-link"
+                href="https://moodle.riwi.io/course/calendario-cohorte"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir documento oficial en Moodle Riwi &rarr;
+              </a>
+            </div>
+
+            <div class="msg__footer">
+              <p class="msg__disclaimer-inline">
+                Recuerda verificar la fecha exacta de tu clan directamente en la fuente enlazada.
+              </p>
+              <button type="button" class="btn btn--outline-sm" data-open-coach>
+                ¿Aún tienes dudas? Hablar con un coach
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- ESTADO 4: ERROR / «NO SÉ» HONESTO -->
+        <div class="state-view is-hidden" data-state-view="error">
+          <article class="msg msg--user">
+            <span class="msg__role">Tú</span>
+            <p class="msg__body" id="error-user-question">
+              ¿Pueden aplazar mi calificación del módulo 2 o confirmar si pierdo mi cupo si falto mañana?
+            </p>
+          </article>
+
+          <article class="msg msg--error" role="alert">
+            <div class="msg__top">
+              <span class="msg__role">Asistente Riwi · Respuesta honesta</span>
+              <span class="badge-warning" id="error-badge">Sin respuesta automática</span>
+            </div>
+
+            <h3 class="error-card__title" id="error-title">
+              No puedo responder esto con certeza ni tomar decisiones sobre tu caso.
+            </h3>
+            <p class="msg__body" id="error-message">
+              Esta consulta no está disponible en la base de conocimiento pública del clan o corresponde
+              a un tema delicado (calificaciones, permanencia o situación personal). Prefiero decirte
+              <strong>«no sé»</strong> antes que inventar una respuesta que pueda perjudicarte.
+            </p>
+
+            <div class="error-actions">
+              <button type="button" class="btn btn--primary" id="btn-retry">
+                Reintentar / Reformular pregunta
+              </button>
+              <button type="button" class="btn btn--human" data-open-coach>
+                Hablar con un coach ahora
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Barra de entrada de preguntas (solo simulación local, sin llamadas a API) -->
+      <form class="composer" id="chat-form" novalidate>
+        <label class="sr-only" for="question-input">Escribe tu pregunta para el asistente</label>
+        <input
+          id="question-input"
+          class="composer__input"
+          type="text"
+          autocomplete="off"
+          placeholder="Escribe tu duda (ej. «¿Cuándo se entrega el proyecto?» o «¿Cuándo es la sesión de IA?»)"
+        />
+        <button type="submit" class="btn btn--primary">Consultar</button>
+      </form>
+    </section>
+
+    <!-- Panel lateral permanente: Control Humano y Transparencia -->
+    <aside class="sidebar" aria-label="Control humano y recursos del clan">
+      <section class="card card--human">
+        <h2 class="card__title">Control humano siempre disponible</h2>
+        <p class="card__text">
+          Este asistente es una herramienta de consulta rápida. <strong>Nunca reemplaza a tu coach</strong>
+          ni toma decisiones académicas o personales.
+        </p>
+
+        <div class="escalation-box">
+          <h3 class="escalation-box__title">Escalamiento obligatorio</h3>
+          <p class="escalation-box__text">
+            Si tu consulta trata sobre <strong>salud física o mental, notas/calificaciones, inasistencias
+            o permanencia en Riwi</strong>, usa la salida directa a una persona:
+          </p>
+        </div>
+
+        <div class="card__actions">
+          <button type="button" class="btn btn--human btn--full" data-open-coach>
+            Hablar con un coach
+          </button>
+          <a
+            class="btn btn--outline btn--full"
+            href="https://discord.com/channels/riwi-clan-general"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ir al canal del clan &rarr;
+          </a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card__title">Fuentes oficiales consultadas</h2>
+        <ul class="source-list">
+          <li>Calendario de la cohorte — Moodle Riwi</li>
+          <li>Guía del módulo IA (Trayecto 2) — Currículo Riwi</li>
+          <li>Normativa y acuerdos de convivencia del clan</li>
+        </ul>
+        <p class="card__note">
+          Toda respuesta válida debe mostrar su fuente verificable. Si un dato no aparece en estos
+          documentos, el asistente debe responder <em>«No sé»</em>.
+        </p>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Evidencia visible en la maqueta: flujo de interacción y correcciones tras prueba con otro equipo -->
+  <section class="evidence-section" aria-label="Flujo de interacción y mejoras tras pruebas con otro equipo">
+    <div class="evidence-section__inner">
+      <div class="card">
+        <div class="evidence-header">
+          <div>
+            <span class="mode-tag">Flujo de interacción</span>
+            <h2 class="evidence-title">Recorrido completo del asistente</h2>
+          </div>
+          <p class="evidence-subtitle">
+            Documentado en detalle en <code>flujo-interaccion.md</code> · Cada paso mantiene control humano visible.
+          </p>
+        </div>
+
+        <ol class="flow-steps" aria-label="Pasos del flujo de interacción">
+          <li class="flow-step">
+            <span class="flow-step__num">1</span>
+            <h3 class="flow-step__title">Estado Vacío</h3>
+            <p class="flow-step__desc">Bienvenida clara, aviso de límites permanente y 3 sugerencias clicables.</p>
+          </li>
+          <li class="flow-step">
+            <span class="flow-step__num">2</span>
+            <h3 class="flow-step__title">Cargando</h3>
+            <p class="flow-step__desc">Indicador sutil «Pensando… Consultando la base de conocimiento del clan».</p>
+          </li>
+          <li class="flow-step">
+            <span class="flow-step__num">3</span>
+            <h3 class="flow-step__title">Respuesta + Fuente</h3>
+            <p class="flow-step__desc">Respuesta marcada como IA con tarjeta de fuente oficial clicable debajo.</p>
+          </li>
+          <li class="flow-step">
+            <span class="flow-step__num">4</span>
+            <h3 class="flow-step__title">Error / «No sé»</h3>
+            <p class="flow-step__desc">Admite incertidumbre sin inventar datos y ofrece Reintentar o Coach.</p>
+          </li>
+          <li class="flow-step flow-step--human">
+            <span class="flow-step__num">5</span>
+            <h3 class="flow-step__title">Salida a persona</h3>
+            <p class="flow-step__desc">Botón «Hablar con un coach» siempre accesible y obligatorio en salud, notas o permanencia.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="evidence-header">
+          <div>
+            <span class="mode-tag">Pruebas con otro equipo</span>
+            <h2 class="evidence-title">Lo que corregimos después de probarla con otro equipo</h2>
+          </div>
+          <p class="evidence-subtitle">
+            Prueba sin ayudar con 3 coders (Ronda 1) y re-prueba con 2 coders (Ronda 2) · Ver <code>pruebas-usuario.md</code>.
+          </p>
+        </div>
+
+        <div class="changes-grid">
+          <article class="change-item">
+            <span class="change-item__badge">Corrección 1 · Móvil</span>
+            <h3 class="change-item__title">Botón «Hablar con un coach» visible en el encabezado</h3>
+            <p class="change-item__text">
+              <strong>Antes:</strong> Solo estaba en el panel lateral y en celular quedaba oculto al final (15 s en encontrarlo).<br />
+              <strong>Después:</strong> Se agregó fijo en el encabezado superior; en la re-prueba lo encontraron en <strong>3 s</strong>.
+            </p>
+          </article>
+
+          <article class="change-item">
+            <span class="change-item__badge">Corrección 2 · Verificación</span>
+            <h3 class="change-item__title">Tarjeta de fuente oficial con enlace claramente clicable</h3>
+            <p class="change-item__text">
+              <strong>Antes:</strong> Un participante pensó que la cita era texto plano y tardó 12 s en notar el enlace.<br />
+              <strong>Después:</strong> Se creó una tarjeta con borde lateral, fecha de actualización y vínculo subrayado con flecha; <strong>2/2</strong> lo vieron al instante.
+            </p>
+          </article>
+
+          <article class="change-item">
+            <span class="change-item__badge">Corrección 3 · Error honesto</span>
+            <h3 class="change-item__title">Botón «Reintentar / Reformular pregunta» con foco automático</h3>
+            <p class="change-item__text">
+              <strong>Antes:</strong> Al ver el error/«No sé», el usuario dudaba cómo limpiar la vista y volver a preguntar.<br />
+              <strong>Después:</strong> El botón limpia el estado y enfoca el campo de texto en 1 clic sin callejones sin salida.
+            </p>
+          </article>
+
+          <article class="change-item">
+            <span class="change-item__badge">Corrección 4 · Transparencia</span>
+            <h3 class="change-item__title">Etiqueta «Datos simulados» y banner de límites en alto contraste</h3>
+            <p class="change-item__text">
+              <strong>Antes:</strong> Dos coders dudaron al inicio si la maqueta estaba conectada a una IA real.<br />
+              <strong>Después:</strong> Se destacó la etiqueta «Datos simulados», el selector de los 4 estados y el cintillo ámbar de límites.
+            </p>
+          </article>
+        </div>
+
+        <div class="metrics-strip" aria-label="Resultados antes y después de los ajustes">
+          <div class="metric-pill">
+            <strong>Tiempo tarea principal:</strong> bajó de 21 s a 11 s
+          </div>
+          <div class="metric-pill">
+            <strong>Fuente clicable al primer vistazo:</strong> subió de 2/3 a 2/2 (100 %)
+          </div>
+          <div class="metric-pill">
+            <strong>Acceso a coach en móvil:</strong> bajó de 15 s a 3 s
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal accesible de salida a humano (Hablar con un coach) -->
+  <div
+    class="modal-backdrop is-hidden"
+    id="coach-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="coach-modal-title"
+  >
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title" id="coach-modal-title">Salir del asistente y hablar con un coach</h2>
+        <button type="button" class="modal__close" id="close-coach-modal" aria-label="Cerrar ventana">
+          &times;
+        </button>
+      </div>
+
+      <p class="modal__text">
+        Te conectamos con una persona real del equipo Riwi. Para proteger tu privacidad,
+        <strong>ningún dato sensible que escribas aquí será procesado por un modelo de IA</strong>.
+      </p>
+
+      <div class="modal__channels">
+        <div class="channel-item">
+          <strong>Canal directo del clan</strong>
+          <p>Respuesta en horario de jornada (lunes a viernes, 6:00 a. m. – 9:00 p. m.).</p>
+          <a
+            class="source-card__link"
+            href="https://discord.com/channels/riwi-clan-general"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Abrir canal del clan &rarr;
+          </a>
+        </div>
+
+        <div class="channel-item">
+          <strong>Atención de Bienestar y Permanencia</strong>
+          <p>Para temas de salud, incapacidad, notas o permanencia en el programa.</p>
+          <a
+            class="source-card__link"
+            href="https://moodle.riwi.io/soporte-bienestar"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Solicitar acompañamiento humano &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--primary" id="confirm-coach-handoff">
+          Confirmar derivación a coach
+        </button>
+        <button type="button" class="btn btn--outline" id="cancel-coach-modal">
+          Volver a la maqueta
+        </button>
+      </div>
+      <p class="modal__feedback is-hidden" id="coach-feedback" role="status">
+        Solicitud simulada registrada: un coach humano de tu clan atenderá tu caso sin intervención de IA.
+      </p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>
+      Proyecto <strong>Asistente de Conocimiento Riwi</strong> · Trayecto 2 · Semana 01 (Maqueta UX) ·
+      Prototipo navegable en HTML/CSS/JS local sin conexión a APIs externas.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
